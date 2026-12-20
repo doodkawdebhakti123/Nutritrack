@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NutriTrack | Student Wellness</title>
+<style>
+:root{--g:#237a55;--g2:#36a879;--mint:#eaf7ef;--ink:#20352b;--muted:#718078;--line:#dcebe1}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;color:var(--ink);background:linear-gradient(135deg,#f3fbf5,#eef7f4);min-height:100vh}
+header{padding:18px max(5%,calc((100% - 1050px)/2));background:linear-gradient(110deg,#176544,#39a879);color:white;display:flex;align-items:center;justify-content:space-between;box-shadow:0 5px 24px #164c3025}
+.brand{font-weight:800;font-size:22px;letter-spacing:.3px}.brand span{font-size:12px;display:block;font-weight:400;opacity:.85;margin-top:3px}
+main{max-width:960px;margin:30px auto;padding:0 16px}.steps{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 14px}
+.steps button{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--g);border-radius:30px;padding:10px 15px;font-weight:700;cursor:pointer;transition:.25s}
+.steps button.active,.steps button:hover{background:var(--g);color:white;transform:translateY(-2px);box-shadow:0 5px 14px #237a552b}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,34px);box-shadow:0 15px 40px #1d533010;animation:enter .45s ease both}
+.panel.active{display:block}@keyframes enter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #36a87930}50%{box-shadow:0 0 0 9px #36a87900}}
+.hero-icon{font-size:40px;animation:float 3s ease-in-out infinite}h2{color:var(--g);margin:8px 0}p{color:var(--muted);line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+label{display:block;font-weight:700;font-size:14px;margin:13px 0 6px}input,select{width:100%;padding:13px;border:1px solid #cddfd2;border-radius:11px;font-size:15px;outline:none;transition:.2s;background:#fff;color:var(--ink)}
+input:focus,select:focus{border-color:var(--g2);box-shadow:0 0 0 3px #36a87920}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:25px;flex-wrap:wrap}
+.btn{border:0;background:var(--g);color:white;padding:12px 19px;border-radius:11px;font-weight:700;cursor:pointer;transition:.2s}
+.btn:hover{background:#185e40;transform:translateY(-2px)}.btn.light{background:var(--mint);color:var(--g)}
+.note{background:#fff8e8;border-left:4px solid #d4a03c;padding:13px;border-radius:9px;color:#68542b;margin-top:15px;font-size:14px}
+.meal{padding:14px;border:1px solid var(--line);border-radius:13px;margin:10px 0;background:#fbfefc;transition:.2s}.meal:hover{transform:translateX(4px);border-color:#91c7a6}.meal b{color:var(--g)}
+.stat{font-size:27px;font-weight:800;color:var(--g);margin:15px 0}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0}
+.calendar-head button{border:0;background:var(--mint);color:var(--g);border-radius:9px;padding:9px 13px;font-size:18px;cursor:pointer}
+.month{font-weight:800;color:var(--g)}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dayname{text-align:center;color:var(--muted);font-size:12px;font-weight:700;padding:8px 0}
+.date{min-height:65px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:7px;text-align:left;cursor:pointer;color:var(--ink);transition:.2s}
+.date:hover{border-color:var(--g2);background:var(--mint)}.date.selected{background:var(--g);color:white;border-color:var(--g)}
+.date.saved:after{content:"✓";display:block;color:#2a9a67;font-weight:900}.date.selected.saved:after{color:white}
+.date:disabled{opacity:.35;cursor:default}
+.summary{background:var(--mint);padding:15px;border-radius:13px;margin-top:16px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
+@media(max-width:520px){header{padding:16px}.brand{font-size:19px}.date{min-height:53px;padding:5px;font-size:13px}.steps button{padding:9px 12px;font-size:12px}}
+</style></head>
+<body>
+<header><div class="brand">🌿 NutriTrack<span>Student nutrition & wellness planner</span></div><div>✨ Healthy habits, one day at a time</div></header>
+<main>
+<nav class="steps" id="steps">
+<button class="active" data-go="login">1 Login</button><button data-go="profile">2 Profile</button><button data-go="water">3 Water</button><button data-go="diet">4 Meals</button><button data-go="calories">5 Calories</button><button data-go="calendar">6 Calendar & Submit</button>
+</nav>
+<section class="panel active" id="login"><div class="hero-icon">👋</div><h2>Welcome to NutriTrack</h2><p>Sign in to begin your student wellness plan.</p>
+<div class="grid"><div><label>Student name</label><input id="studentName" placeholder="Your name"></div><div><label>Email / Student ID</label><input id="studentId" placeholder="Email or ID"></div></div>
+<label>Password</label><input id="password" type="password" placeholder="Enter password">
+<div class="actions"><span id="loginMsg"></span><button class="btn" onclick="login()">Login →</button></div>
+<div class="note">Demo login only. Do not enter a real password; this sample does not provide secure authentication.</div></section>
+
+<section class="panel" id="profile"><div class="hero-icon">🧑‍🎓</div><h2>Student Profile</h2><p>Add your basic details. Blood group is optional and is not used to choose meals.</p>
+<div class="grid"><div><label>Age (years)</label><input id="age" type="number" min="1" max="100" placeholder="e.g. 18"></div><div><label>Height (cm)</label><input id="height" type="number" min="50" max="250" placeholder="e.g. 165"></div><div><label>Weight (kg)</label><input id="weight" type="number" min="10" max="300" placeholder="e.g. 60"></div><div><label>Blood group (optional)</label><select id="blood"><option value="">Prefer not to say</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div></div>
+<div class="actions"><button class="btn light" onclick="go('login')">← Back</button><button class="btn" onclick="saveProfile()">Save & Continue →</button></div></section>
+
+<section class="panel" id="water"><div class="hero-icon">💧</div><h2>Daily Water Tracker</h2><p>Record how much water you have had today. Needs vary by weather, activity, health, and food choices.</p>
+<div class="grid"><div><label>Number of glasses</label><input id="glasses" type="number" min="0" max="40" value="0"></div><div><label>Glass size</label><select id="glassSize"><option value="200">200 ml</option><option value="250" selected>250 ml</option><option value="300">300 ml</option></select></div></div>
+<div class="stat" id="waterTotal">0 ml recorded</div><div class="actions"><button class="btn light" onclick="go('profile')">← Back</button><button class="btn" onclick="go('diet')">Continue →</button></div></section>
+
+<section class="panel" id="diet"><div class="hero-icon">🥗</div><h2>Daily Meal Ideas</h2><p>Select vegetarian or non-vegetarian for balanced meal suggestions.</p>
+<label>Food preference</label><select id="foodType" onchange="renderMeals()"><option value="veg">Vegetarian</option><option value="nonveg">Non-vegetarian</option></select><div id="mealList"></div>
+<div class="note">Sample meal ideas only. Choose portions that suit your appetite and needs. For allergies or medical dietary needs, ask a qualified professional.</div>
+<div class="actions"><button class="btn light" onclick="go('water')">← Back</button><button class="btn" onclick="go('calories')">Continue →</button></div></section>
+
+<section class="panel" id="calories"><div class="hero-icon">⚡</div><h2>Calorie & Energy Information</h2><p>Energy needs depend on age, growth, activity, and health. This student demo provides safe general guidance rather than a personalised calorie target.</p><div class="summary" id="calorieInfo">Complete your profile to view guidance.</div>
+<div class="actions"><button class="btn light" onclick="go('diet')">← Back</button><button class="btn" onclick="go('calendar')">Go to Calendar →</button></div></section>
+
+<section class="panel" id="calendar"><div class="hero-icon">🗓️</div><h2>Calendar & Final Daily Submission</h2><p>Select a date, review your daily water and meal preference, then submit your wellness log. Saved entries are kept in this browser for this demo.</p>
+<div class="calendar-head"><button onclick="changeMonth(-1)" aria-label="Previous month">‹</button><div class="month" id="monthLabel"></div><button onclick="changeMonth(1)" aria-label="Next month">›</button></div>
+<div class="calendar" id="calendarGrid"></div>
+<div class="summary"><b id="selectedDateLabel">Selected date</b><div id="selectedSummary">Your daily log details will appear here.</div>
+<label>Daily note (optional)</label><input id="dailyNote" maxlength="120" placeholder="Example: Walked after college">
+<div class="actions"><button class="btn light" onclick="go('calories')">← Back</button><button class="btn" onclick="submitDay()">✓ Submit Daily Log</button></div><p id="submitMsg" aria-live="polite"></p></div>
+<div class="note">This calendar is a simple local demo, not a medical record or cloud backup. Entries remain on this device/browser only.</div></section>
+</main><footer>NutriTrack · Student project demonstration · Educational information only</footer>
+<script>
+const $=id=>document.getElementById(id);let viewDate=new Date();viewDate.setDate(1);let selected=new Date();let logs={};
+function go(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.steps button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));if(id==='calories')calorieGuidance();if(id==='calendar'){renderCalendar();updateSelected()}}
+document.querySelectorAll('.steps button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+function login(){if(!$('studentName').value.trim()||!$('studentId').value.trim()||!$('password').value){$('loginMsg').textContent='Please fill all fields.';return}go('profile')}
+function saveProfile(){let a=+$('age').value,h=+$('height').value,w=+$('weight').value;if(!a||!h||!w||a<1||h<50||w<10){alert('Enter valid age, height and weight.');return}go('water')}
+function waterMl(){return Math.max(0,+$('glasses').value||0)*(+$('glassSize').value)}
+function updateWater(){$('waterTotal').textContent=waterMl().toLocaleString()+' ml recorded'}
+$('glasses').addEventListener('input',updateWater);$('glassSize').addEventListener('change',updateWater);
+const menus={veg:[['Breakfast','Idli with sambar and fruit, or oats with milk and nuts.'],['Lunch','Rice or chapati, dal, vegetables, curd and salad.'],['Snack','Seasonal fruit, roasted chana or yoghurt.'],['Dinner','Chapati with paneer/tofu and vegetables, or vegetable khichdi.']],nonveg:[['Breakfast','Eggs with whole-grain toast and fruit, or dosa with sambar.'],['Lunch','Rice or chapati, chicken/fish or dal, vegetables and curd.'],['Snack','Seasonal fruit, yoghurt or roasted chana.'],['Dinner','Chapati with egg curry or fish and vegetables.']]};
+function renderMeals(){$('mealList').innerHTML=menus[$('foodType').value].map(x=>`<div class="meal"><b>${x[0]}</b><br>${x[1]}</div>`).join('')}
+function calorieGuidance(){let a=+$('age').value;if(!a){$('calorieInfo').textContent='Please complete your age and profile first.'}else if(a<18){$('calorieInfo').innerHTML='<b>For students under 18:</b> This app does not set calorie limits or weight goals. Growing teens have individual energy needs. Speak with a parent/guardian and a registered dietitian or healthcare professional for personal guidance. Focus on regular balanced meals, hydration, sleep and enjoyable activity.'}else{$('calorieInfo').innerHTML='<b>For adults:</b> This demo does not calculate a personalised calorie target. Energy needs depend on activity and other context; a registered dietitian can help estimate them safely.'}}
+function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function renderCalendar(){let y=viewDate.getFullYear(),m=viewDate.getMonth();$('monthLabel').textContent=viewDate.toLocaleDateString(undefined,{month:'long',year:'numeric'});let first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();let names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];let html=names.map(n=>`<div class="dayname">${n}</div>`).join('');for(let i=0;i<first;i++)html+='<button class="date" disabled></button>';for(let d=1;d<=days;d++){let date=new Date(y,m,d),k=key(date),saved=!!logs[k];html+=`<button class="date ${key(selected)===k?'selected':''} ${saved?'saved':''}" onclick="pickDate(${y},${m},${d})">${d}</button>`}$('calendarGrid').innerHTML=html}
+function pickDate(y,m,d){selected=new Date(y,m,d);renderCalendar();updateSelected()}
+function changeMonth(n){viewDate.setMonth(viewDate.getMonth()+n);renderCalendar()}
+function updateSelected(){let k=key(selected);$('selectedDateLabel').textContent=selected.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});let log=logs[k];$('selectedSummary').textContent=log?`Submitted · Water: ${log.water} ml · Preference: ${log.food} · Note: ${log.note||'None'}`:`Not submitted yet · Water: ${waterMl()} ml · Preference: ${$('foodType').value==='veg'?'Vegetarian':'Non-vegetarian'}`;$('dailyNote').value=log?.note||'';$('submitMsg').textContent=''}
+function submitDay(){let k=key(selected);logs[k]={water:waterMl(),food:$('foodType').value==='veg'?'Vegetarian':'Non-vegetarian',note:$('dailyNote').value.trim(),submitted:new Date().toISOString()};try{localStorage.setItem('nutritrackLogs',JSON.stringify(logs))}catch(e){}renderCalendar();updateSelected();$('submitMsg').textContent='✓ Daily log submitted successfully for '+selected.toLocaleDateString()+'!'}
+try{logs=JSON.parse(localStorage.getItem('nutritrackLogs')||'{}')||{}}catch(e){logs={}}
+renderMeals();updateWater();renderCalendar();updateSelected();
+</script></body></html>
